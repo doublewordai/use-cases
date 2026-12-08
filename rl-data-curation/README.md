@@ -1,16 +1,22 @@
-# RL Data Curation: 93% of a Math Dataset Teaches GRPO Nothing. Finding Out Costs \$4.19.
+# Curating RL Training Data with Batch Rollouts for \$4.19
 
-GRPO learns from differences within a group. If all eight samples for a problem are right, or all eight are wrong, every advantage is zero and that problem costs a full rollout while teaching the model nothing. We ran pass@8 for GLM-5.3-Flash on 1,000 MATH problems on Doubleword's batch API and found that 931 of them, 93%, would give zero gradient. Only 69 problems are worth training on. The filter's answer also depends heavily on the token budget. The output drops straight into [HarborRL](https://github.com/datamllab/HarborRL).
+RL training for reasoning works by letting a model attempt problems with checkable answers, such as maths questions, and rewarding the attempts that get it right. Each attempt is a rollout: a full solution, often thousands of tokens long. Rollouts are usually the most expensive part of training, so it pays to spend them on problems the model can learn from.
+
+This workbook finds those problems before training. It runs a dataset through the model you plan to train on the Doubleword Batch API, keeps the learnable problems, and gets worked solutions from a stronger model for the rest. The output trains directly with [HarborRL](https://github.com/datamllab/HarborRL).
 
 To run this yourself, install the [dw CLI](https://github.com/doublewordai/dw) and `dw login`, or sign up at [app.doubleword.ai](https://app.doubleword.ai).
 
-## Why This Matters
+## Why Filter
 
-RL post-training is mostly rollout time. With GRPO, each problem in a batch is sampled `group_size` times, scored, and each sample's advantage is its reward minus the group mean. A problem the policy always solves, or never solves, has the same reward on every sample, so its advantages are all zero. The GPUs generated those rollouts for nothing.
+GRPO, the RL algorithm behind DeepSeek-R1, samples a group of rollouts per problem (often eight) and pushes the model toward the ones that beat the group average. If all eight succeed or all eight fail, none beats the average and the problem teaches nothing, but it still costs eight rollouts. The useful problems are the ones the model sometimes solves, and which ones those are depends on the model.
 
-The fix is well known: measure each problem's pass rate under the starting policy and train only on the ones in between. DAPO's dynamic sampling does a version of this during training, by throwing away zero-variance groups and sampling more. That still pays for the wasted rollouts, just at training time on training GPUs.
+To find them, run each problem through the starting model eight times and keep the ones with a mixed record. That's 8,000 independent requests for 1,000 problems, with no deadline, which is what batch inference is for.
 
-Doing it up front is a batch job. Every problem needs `k` independent samples, nothing depends on anything else, and nobody is waiting on the answer. That's the workload batch pricing is built for. Problems the policy never solves go to a stronger teacher model, whose verified solutions can serve as warm-start data.
+Problems the model never solves go to a stronger teacher model. Its verified solutions can be used to fine-tune the model before RL, so that some of those problems become learnable.
+
+## What We Found
+
+On 1,000 MATH problems with GLM-5.3-Flash, 93% gave no learning signal. 69 problems were worth training on. A clean run costs \$4.19. The token budget per rollout matters too: set it too low and truncated answers make solvable problems look learnable.
 
 ## The Experiment
 

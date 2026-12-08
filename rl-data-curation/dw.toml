@@ -1,0 +1,35 @@
+[project]
+name = "rl-data-curation"
+setup = "uv sync"
+workflow = [
+    "dw project setup",
+    "dw project run prepare -- -n 1000 -k 8",
+    "dw files stats batches/policy.jsonl",
+    "dw files prepare batches/policy.jsonl --model zai-org/GLM-5.3-Flash",
+    "dw batches run batches/policy.jsonl --watch --output-id .batch-id-policy",
+    "dw batches results --from-file .batch-id-policy -o results/policy.jsonl",
+    "dw batches analytics --from-file .batch-id-policy",
+    "dw project run filter -- -r results/policy.jsonl",
+    "dw project run teacher",
+    "dw files prepare batches/teacher.jsonl --model zai-org/GLM-5.3",
+    "dw batches run batches/teacher.jsonl --watch --output-id .batch-id-teacher",
+    "dw batches results --from-file .batch-id-teacher -o results/teacher.jsonl",
+    "dw batches analytics --from-file .batch-id-teacher",
+    "dw project run export -- -r results/teacher.jsonl",
+]
+
+[steps.prepare]
+description = "Download MATH, write HarborRL tasks, build the policy pass@k batch (no model set)"
+run = "uv run rl-data-curation prepare"
+
+[steps.filter]
+description = "Score policy samples with HarborRL's verifier and split tasks by pass rate"
+run = "uv run rl-data-curation filter"
+
+[steps.teacher]
+description = "Build the teacher batch for problems the policy never solved"
+run = "uv run rl-data-curation teacher"
+
+[steps.export]
+description = "Keep verified teacher solutions and import them as a HarborRL dataset"
+run = "uv run rl-data-curation export"

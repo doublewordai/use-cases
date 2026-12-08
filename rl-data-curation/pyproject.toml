@@ -1,0 +1,25 @@
+[project]
+name = "rl-data-curation"
+version = "0.1.0"
+description = "Curate RL training data for HarborRL with the Doubleword Batch API"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1.0",
+    "datasets>=4.5.0",
+    "math-verify>=0.7.0",
+    # Pinned: HarborRL is pre-1.0 and its task and sample formats still move.
+    "harborrl @ git+https://github.com/datamllab/HarborRL@419aea89011c0c2275a8ab0fc91004fd86efa3bd",
+]
+
+[project.scripts]
+rl-data-curation = "src.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

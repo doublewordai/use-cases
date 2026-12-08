@@ -45,6 +45,10 @@ At a 65,536-token budget:
 
 GLM-5.3-Flash is strong on MATH. It solves 92% of the problems every time, including 268 of the 304 Level 5 problems. Training on the unfiltered set would spend 93% of its rollouts on zero-advantage groups. The 69 learnable problems are the whole useful training set, and half of them are Level 5.
 
+This is the output of the `filter` step on the final results:
+
+![Output of the rl-data-curation filter step: 924 problems solved, 69 learnable, 7 unsolved, 93% zero-gradient](https://cdn.sanity.io/images/g1zo7y59/production/80b5ea09477bdf9bdd9d482e0ada04cd132e5a01-1437x682.png)
+
 ### The token budget changes the answer
 
 We first ran with an 8,192-token budget, which is a common default for math RL. GLM-5.3-Flash reasons before it answers, and 558 of the 8,000 samples (7%) ran out of tokens before reaching a `\boxed{}` answer. A truncated sample scores zero, so those problems looked harder than they are. We re-ran only the truncated samples with a bigger budget, using the `retry` and `merge` steps:
@@ -90,6 +94,10 @@ Getting there the way we did cost more. The 8,192-token run, the two retry round
 | Retry of still-truncated samples at 65,536 | 124 | 4,322,351 | \$1.08 |
 | Teacher at 16,384 tokens on 30 problems | 120 | 1,449,205 | \$3.20 |
 | **Spent** | **8,802** | **26,425,970** | **\$9.51** |
+
+The first row comes straight from `dw batches analytics` for that batch:
+
+![dw batches analytics for the first policy batch: 8,000 requests, 11,592,920 completion tokens, total cost \$2.96](https://cdn.sanity.io/images/g1zo7y59/production/fad62a65de923cb3e209f5a3208ace1646dc4f82-948x556.png)
 
 The difference, \$5.32, is the cost of a budget set too low. \$2.17 of it was output from truncated samples that had to be thrown away and regenerated. Most of the rest was the \$3.20 teacher run, spent on problems the policy solves by itself with more room. A bigger `max_tokens` doesn't cost anything by itself, since you're billed for the tokens generated, not the limit. So the defaults here are 65,536 tokens for both the policy and the teacher.
 

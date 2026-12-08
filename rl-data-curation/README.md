@@ -1,6 +1,6 @@
 # RL Data Curation: 93% of a Math Dataset Teaches GRPO Nothing. Finding Out Costs \$4.19.
 
-GRPO learns from differences within a group. If all eight samples for a problem are right, or all eight are wrong, every advantage is zero and that problem costs a full rollout while teaching the model nothing. We ran pass@8 for GLM-5.3-Flash on 1,000 MATH problems on Doubleword's batch API and found that 931 of them, 93%, would give zero gradient. Only 69 problems are worth training on. The other surprise: with too small a token budget, the filter gives a very different answer. The output drops straight into [HarborRL](https://github.com/datamllab/HarborRL).
+GRPO learns from differences within a group. If all eight samples for a problem are right, or all eight are wrong, every advantage is zero and that problem costs a full rollout while teaching the model nothing. We ran pass@8 for GLM-5.3-Flash on 1,000 MATH problems on Doubleword's batch API and found that 931 of them, 93%, would give zero gradient. Only 69 problems are worth training on. The filter's answer also depends heavily on the token budget. The output drops straight into [HarborRL](https://github.com/datamllab/HarborRL).
 
 To run this yourself, install the [dw CLI](https://github.com/doublewordai/dw) and `dw login`, or sign up at [app.doubleword.ai](https://app.doubleword.ai).
 
@@ -33,7 +33,7 @@ At a 65,536-token budget:
 | Level 3 | 184 | 8 | 3 |
 | Level 4 | 208 | 18 | 2 |
 | Level 5 | 268 | 35 | 1 |
-| **All**\* | **924** | **69** | **7** |
+| All\* | 924 | 69 | 7 |
 
 \* Includes one problem that MATH labels "Level ?". It was solved 8/8.
 
@@ -69,8 +69,8 @@ Both models are billed at Doubleword's batch prices: GLM-5.3-Flash at \$0.08 per
 
 | Run | Requests | Output tokens | Cost |
 |-----|---------:|--------------:|-----:|
-| **Policy pass@8 at 65,536 tokens** | 8,000 | 16,342,397 | **\$4.15** |
-| **Teacher on the 7 unsolved problems** | 28 | 17,526 | **\$0.04** |
+| Policy pass@8 at 65,536 tokens | 8,000 | 16,342,397 | \$4.15 |
+| Teacher on the 7 unsolved problems | 28 | 17,526 | \$0.04 |
 | **Total** | **8,028** | **16,359,923** | **\$4.19** |
 
 That's the cost of running the pipeline once at the right budget. It's priced per request from the results' token usage, so it adds up from the same numbers as the bill.

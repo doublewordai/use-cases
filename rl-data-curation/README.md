@@ -1,4 +1,4 @@
-# Curating RL Training Data with Batch Rollouts for \$4.19
+# Curating RL Training Data with 8,000 Batch Rollouts for \$4.19
 
 RL training for reasoning works by letting a model attempt problems with checkable answers, such as maths questions, and rewarding the attempts that get it right. Each attempt is a rollout: a full solution, often thousands of tokens long. Rollouts are usually the most expensive part of training, so it pays to spend them on problems the model can learn from.
 
